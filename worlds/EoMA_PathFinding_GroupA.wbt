@@ -9,8 +9,8 @@ EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/project
 WorldInfo {
 }
 Viewpoint {
-  orientation -0.296974258973932 0.20856868702392561 0.9318290574456237 1.9826287985940065
-  position 0.43162140883163297 -1.2555352257551438 0.910779415828948
+  orientation -0.4072474028036882 0.28298403719389714 0.8683718026301255 2.055759902690878
+  position 0.3629177251282835 -1.0037282176009763 1.1414077686059794
 }
 TexturedBackground {
 }
@@ -23,7 +23,7 @@ RectangleArena {
   wallHeight 0.05
 }
 Solid {
-  translation 0.02 -0.04 0.03
+  translation 0.02 -0.01 0.03
   children [
     DEF shape_wall Shape {
       appearance PBRAppearance {
@@ -52,7 +52,7 @@ Solid {
   boundingObject USE shape_wall
 }
 Solid {
-  translation -0.25 -0.29 0.03
+  translation -0.25 -0.26 0.03
   children [
     DEF shape_wall Shape {
       appearance PBRAppearance {
