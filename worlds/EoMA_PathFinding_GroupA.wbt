@@ -1,0 +1,90 @@
+#VRML_SIM R2025a utf8
+
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackground.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/floors/protos/RectangleArena.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/robots/gctronic/e-puck/protos/E-puck.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/appearances/protos/Parquetry.proto"
+
+WorldInfo {
+}
+Viewpoint {
+  orientation -0.296974258973932 0.20856868702392561 0.9318290574456237 1.9826287985940065
+  position 0.43162140883163297 -1.2555352257551438 0.910779415828948
+}
+TexturedBackground {
+}
+TexturedBackgroundLight {
+}
+RectangleArena {
+  floorTileSize 0.125 0.125
+  floorAppearance Parquetry {
+  }
+  wallHeight 0.05
+}
+Solid {
+  translation 0.02 -0.04 0.03
+  children [
+    DEF shape_wall Shape {
+      appearance PBRAppearance {
+        baseColor 0.3 0.7 0.5
+      }
+      geometry Box {
+        size 0.5 0.05 0.05
+      }
+    }
+  ]
+  boundingObject USE shape_wall
+}
+Solid {
+  translation -0.25 0.26 0.03
+  children [
+    DEF shape_wall Shape {
+      appearance PBRAppearance {
+        baseColor 0.3 0.7 0.5
+      }
+      geometry Box {
+        size 0.5 0.05 0.05
+      }
+    }
+  ]
+  name "solid(2)"
+  boundingObject USE shape_wall
+}
+Solid {
+  translation -0.25 -0.29 0.03
+  children [
+    DEF shape_wall Shape {
+      appearance PBRAppearance {
+        baseColor 0.3 0.7 0.5
+      }
+      geometry Box {
+        size 0.5 0.05 0.05
+      }
+    }
+  ]
+  name "solid(1)"
+  boundingObject USE shape_wall
+}
+Solid {
+  translation 0.29 -0.02 0.03
+  rotation 0 0 1 1.5708
+  children [
+    DEF shape_wall Shape {
+      appearance PBRAppearance {
+        baseColor 0.3 0.7 0.5
+      }
+      geometry Box {
+        size 0.5 0.05 0.05
+      }
+    }
+  ]
+  name "solid(3)"
+  boundingObject USE shape_wall
+}
+E-puck {
+  translation -0.374783 -0.412742 2.38723e-05
+  rotation -0.003530540710472841 -0.016825903385982027 -0.9998522012065268 -0.030175307179586497
+  controller "main"
+  supervisor TRUE
+}
