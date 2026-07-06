@@ -4,26 +4,23 @@ EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/project
 EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
 EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/floors/protos/RectangleArena.proto"
 EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/robots/gctronic/e-puck/protos/E-puck.proto"
-EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/appearances/protos/Parquetry.proto"
 
 WorldInfo {
 }
 Viewpoint {
-  orientation -0.4072474028036882 0.28298403719389714 0.8683718026301255 2.055759902690878
-  position 0.3629177251282835 -1.0037282176009763 1.1414077686059794
+  orientation -0.5035447072145252 0.4997827782985517 0.7047410179295788 1.9208499056761175
+  position 0.03403021718052484 -0.5717754105421543 1.5100400435859067
 }
 TexturedBackground {
 }
 TexturedBackgroundLight {
 }
 RectangleArena {
-  floorTileSize 0.125 0.125
-  floorAppearance Parquetry {
-  }
+  floorTileSize 0.25 0.25
   wallHeight 0.05
 }
 Solid {
-  translation 0.02 -0.01 0.03
+  translation 0.04 0.02 0.03
   children [
     DEF shape_wall Shape {
       appearance PBRAppearance {
@@ -37,7 +34,7 @@ Solid {
   boundingObject USE shape_wall
 }
 Solid {
-  translation -0.25 0.26 0.03
+  translation -0.25 0.35 0.03
   children [
     DEF shape_wall Shape {
       appearance PBRAppearance {
@@ -52,7 +49,7 @@ Solid {
   boundingObject USE shape_wall
 }
 Solid {
-  translation -0.25 -0.26 0.03
+  translation -0.25 -0.23 0.03
   children [
     DEF shape_wall Shape {
       appearance PBRAppearance {
@@ -67,7 +64,7 @@ Solid {
   boundingObject USE shape_wall
 }
 Solid {
-  translation 0.29 -0.02 0.03
+  translation 0.27 -0.02 0.03
   rotation 0 0 1 1.5708
   children [
     DEF shape_wall Shape {
@@ -83,8 +80,12 @@ Solid {
   boundingObject USE shape_wall
 }
 E-puck {
-  translation -0.374783 -0.412742 2.38723e-05
-  rotation -0.003530540710472841 -0.016825903385982027 -0.9998522012065268 -0.030175307179586497
+  hidden position_0_0 2.9419453828730306
+  hidden position_0_1 5.191392442369765
+  hidden rotation_1 0 1 0 2.9419453828730306
+  hidden rotation_2 0 1 0 5.191392442369765
+  translation -0.427385 -0.434808 5.40232e-05
+  rotation 0.08411589247952558 -0.08473209242443357 0.9928469112334237 -0.007355307179586212
   controller "main"
   supervisor TRUE
 }

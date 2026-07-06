@@ -20,7 +20,7 @@ from controller import Supervisor  # pyright: ignore[reportMissingImports]
 # Algorithm selection
 # ----------------------------------------------------
 
-ALGORITHM_NAME = "wavefront"
+ALGORITHM_NAME = "astar"
 
 ALGORITHMS = {
     "astar": AStarAlgorithm,
@@ -152,6 +152,19 @@ def world_position_to_grid(position):
         clamp(col, 0, GRID_COLS - 1),
     )
 
+
+def grid_cell_to_world_position(cell):
+    """
+    Convert a grid cell back into the centre of that cell in Webots
+    world coordinates.
+    """
+
+    row, col = cell
+
+    world_x = ARENA_MIN + (col + 0.5) * CELL_SIZE_METRES
+    world_depth = ARENA_MAX - (row + 0.5) * CELL_SIZE_METRES
+
+    return world_x, world_depth
 
 def orientation_to_heading(orientation, previous_heading):
     """Convert Webots orientation into a stable cardinal grid heading."""
@@ -334,6 +347,31 @@ class PathFindingRobot(Supervisor):
 
         return self.mark_cell(cell, OBSTACLE)
 
+    def blocked_cells(self):
+        """Return every blocked cell currently saved in the known map."""
+
+        cells = []
+
+        for row in range(GRID_ROWS):
+            for col in range(GRID_COLS):
+                if self.known_map[row][col] == OBSTACLE:
+                    cells.append((row, col))
+
+        return cells
+
+    def path_uses_blocked_cell(self, path):
+        """Return True if the active path still includes a saved obstacle."""
+
+        for cell in path:
+            if not is_inside_grid(cell):
+                continue
+
+            row, col = cell
+            if self.known_map[row][col] == OBSTACLE:
+                return True
+
+        return False
+
     def neighbour_cells(self):
         return {
             "front": cell_in_direction(self.grid_position, self.heading),
@@ -429,6 +467,10 @@ class PathFindingRobot(Supervisor):
             f"newly_blocked={newly_blocked or []}",
             flush=True,
         )
+        print(
+            f"Saved blocked cells={self.blocked_cells()}",
+            flush=True,
+        )
         print(f"Active path: {path}", flush=True)
         self.print_map()
 
@@ -445,6 +487,24 @@ class PathFindingRobot(Supervisor):
             print(rendered_row + "|", flush=True)
 
         print("-" * ((GRID_COLS * 2) + 3), flush=True)
+        target_x, target_depth = grid_cell_to_world_position(self.grid_position)
+
+        print(
+            f"Grid centre: x={target_x:.3f}, "
+            f"{WEBOTS_DEPTH_AXIS_NAME}={target_depth:.3f}",
+            flush=True,
+        )
+
+        print(
+            f"Position error: "
+            f"dx={self.webots_position[0]-target_x:.3f}, "
+            f"d{WEBOTS_DEPTH_AXIS_NAME}="
+            f"{self.webots_position[WEBOTS_DEPTH_AXIS_INDEX]-target_depth:.3f}",
+            flush=True,
+        )
+        print(f"Saved blocked cells: {self.blocked_cells()}", flush=True)
+
+        
 
 
 # ----------------------------------------------------
@@ -498,9 +558,17 @@ def main():
         active_path = getattr(algorithm, "path", current_path)
         robot_left_path = bool(active_path) and robot.grid_position not in active_path
         moved_after_failed_plan = not active_path and robot.grid_position != last_plan_cell
-        needs_replan = bool(newly_blocked) or robot_left_path or moved_after_failed_plan
+        path_uses_saved_block = robot.path_uses_blocked_cell(active_path)
+        needs_replan = (
+            bool(newly_blocked)
+            or robot_left_path
+            or moved_after_failed_plan
+            or path_uses_saved_block
+        )
 
         if needs_replan and robot.grid_position != FINISH_CELL:
+            # Always pass the persistent known_map. Both planners treat every
+            # saved "1" as blocked and plan only through non-blocked cells.
             current_path = algorithm.plan(
                 grid=robot.known_map,
                 start=robot.grid_position,
