@@ -19,6 +19,8 @@ import math
 
 from algorithms.astar import AStarAlgorithm
 from algorithms.wavefront import WavefrontAlgorithm
+from algorithms.breadth_first_search import BreadthFirstSearchAlgorithm
+from algorithms.depth_first_search import DepthFirstSearchAlgorithm
 from controller import Supervisor  # pyright: ignore[reportMissingImports]
 
 
@@ -31,6 +33,8 @@ ALGORITHM_NAME = "astar"
 ALGORITHMS = {
     "astar": AStarAlgorithm,
     "wavefront": WavefrontAlgorithm,
+    "BFS": BreadthFirstSearchAlgorithm,
+    "DFS": DepthFirstSearchAlgorithm,
 }
 
 
@@ -51,7 +55,7 @@ ARENA_MAX = ARENA_SIZE_METRES / 2.0
 DEPTH_AXIS_INDEX = 1
 DEPTH_AXIS_NAME = "y"
 
-FINISH_CELL = (0, 7)
+FINISH_CELL = (0, 0)
 
 UNKNOWN = "?"
 FREE = "0"
@@ -89,7 +93,7 @@ TURN_SPEED = 1.5
 HEADING_TOLERANCE_RADIANS = 0.10
 
 # Robot is considered to have reached a cell centre within this distance.
-CELL_CENTRE_TOLERANCE_METRES = 0.025
+CELL_CENTRE_TOLERANCE_METRES = 0.01
 
 LOG_EVERY_STEPS = 50
 
