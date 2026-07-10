@@ -28,7 +28,7 @@ from controller import Supervisor  # pyright: ignore[reportMissingImports]
 # Algorithm selection
 # ----------------------------------------------------
 
-ALGORITHM_NAME = "astar"
+ALGORITHM_NAME = "DFS"
 
 ALGORITHMS = {
     "astar": AStarAlgorithm,
@@ -92,8 +92,13 @@ TURN_SPEED = 1.5
 # Robot is considered aligned when its angular error is below this.
 HEADING_TOLERANCE_RADIANS = 0.10
 
+
 # Robot is considered to have reached a cell centre within this distance.
 CELL_CENTRE_TOLERANCE_METRES = 0.01
+
+# Steering correction used while driving to the exact centre of a cell.
+STEERING_GAIN = 1.5
+MAX_STEERING_CORRECTION = 0.8
 
 LOG_EVERY_STEPS = 50
 
@@ -400,6 +405,18 @@ class PathFindingRobot(Supervisor):
             target_depth - current_depth,
         )
 
+    def angle_to_cell_centre(self, cell):
+        """Return the angle from the robot to the exact centre of a cell."""
+
+        target_x, target_depth = grid_cell_to_world_position(cell)
+        current_x = self.world_position[0]
+        current_depth = self.world_position[DEPTH_AXIS_INDEX]
+
+        return math.atan2(
+            target_depth - current_depth,
+            target_x - current_x,
+        )
+
     def turn_towards_heading(self, target_heading):
         """Turn towards the requested cardinal heading.
 
@@ -430,23 +447,32 @@ class PathFindingRobot(Supervisor):
         return False
 
     def drive_to_cell(self, target_cell):
-        """Drive forwards until the robot reaches the target cell centre.
+        """Drive towards the exact centre of the target cell.
 
-        Returns True when the centre has been reached.
+        A small steering correction is applied while moving so that any initial
+        offset is corrected instead of being carried through the whole route.
+        Returns True when the target centre has been reached.
         """
 
-        distance = self.distance_to_cell_centre(
-            target_cell
-        )
+        distance = self.distance_to_cell_centre(target_cell)
 
         if distance <= CELL_CENTRE_TOLERANCE_METRES:
             self.stop()
             return True
 
-        self.set_wheel_speeds(
-            FORWARD_SPEED,
-            FORWARD_SPEED,
+        target_angle = self.angle_to_cell_centre(target_cell)
+        angle_error = normalise_angle(target_angle - self.angle)
+
+        steering_correction = clamp(
+            STEERING_GAIN * angle_error,
+            -MAX_STEERING_CORRECTION,
+            MAX_STEERING_CORRECTION,
         )
+
+        left_speed = FORWARD_SPEED - steering_correction
+        right_speed = FORWARD_SPEED + steering_correction
+
+        self.set_wheel_speeds(left_speed, right_speed)
 
         return False
 
@@ -546,27 +572,6 @@ def main():
         robot.update_pose()
         robot.mark_current_cell_free()
 
-        # Stop when the goal cell is reached.
-        if robot.grid_position == FINISH_CELL:
-            robot.stop()
-
-            elapsed_time = robot.getTime() - start_time
-
-            print(
-                f"\nFinish reached in {elapsed_time:.2f} seconds.",
-                flush=True,
-            )
-
-            robot.print_state(
-                path=path,
-                elapsed_time=elapsed_time,
-            )
-
-            break
-
-        # Remove cells already travelled.
-        while path and path[0] != robot.grid_position:
-            path.pop(0)
 
         # Replan if no usable path is available.
         if len(path) < 2:
@@ -649,11 +654,28 @@ def main():
                     robot.update_pose()
                     robot.mark_current_cell_free()
 
-                    # Remove the completed path step.
-                    if path and path[0] == robot.grid_position:
-                        pass
-                    elif len(path) >= 2 and path[1] == robot.grid_position:
+                    completed_cell = target_cell
+
+                    # Only advance the path after the exact target centre has
+                    # been reached. Entering the cell boundary is not enough.
+                    if len(path) >= 2 and path[1] == completed_cell:
                         path.pop(0)
+
+                    if completed_cell == FINISH_CELL:
+                        robot.stop()
+                        elapsed_time = robot.getTime() - start_time
+
+                        print(
+                            f"\nFinish reached in {elapsed_time:.2f} seconds.",
+                            flush=True,
+                        )
+
+                        robot.print_state(
+                            path=path,
+                            elapsed_time=elapsed_time,
+                        )
+
+                        break
 
                     target_cell = None
                     target_heading = None

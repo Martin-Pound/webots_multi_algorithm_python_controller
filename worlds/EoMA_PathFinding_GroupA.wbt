@@ -8,8 +8,8 @@ EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/project
 WorldInfo {
 }
 Viewpoint {
-  orientation -0.33326696651706045 0.1763294157045678 0.9261970989944863 2.230297342036709
-  position 0.8339085640042008 -1.300498118762599 1.1366034195926027
+  orientation -0.34427296820145564 0.2166341699107235 0.9135347611300029 2.098168569865084
+  position 0.5862137055861473 -1.3419214347640802 1.1784647478628303
 }
 TexturedBackground {
 }
@@ -20,28 +20,28 @@ RectangleArena {
   wallHeight 0.05
 }
 Solid {
-  translation 0.01 0.06 0.03
+  translation 0 0 0.03
   children [
     DEF shape_wall Shape {
       appearance PBRAppearance {
         baseColor 0.3 0.7 0.5
       }
       geometry Box {
-        size 0.5 0.05 0.05
+        size 0.5 0.01 0.05
       }
     }
   ]
   boundingObject USE shape_wall
 }
 Solid {
-  translation -0.25 0.31 0.03
+  translation -0.25 0.25 0.03
   children [
     DEF shape_wall Shape {
       appearance PBRAppearance {
         baseColor 0.3 0.7 0.5
       }
       geometry Box {
-        size 0.5 0.05 0.05
+        size 0.5 0.01 0.05
       }
     }
   ]
@@ -49,14 +49,14 @@ Solid {
   boundingObject USE shape_wall
 }
 Solid {
-  translation -0.25 -0.19 0.03
+  translation -0.25 -0.25 0.03
   children [
     DEF shape_wall Shape {
       appearance PBRAppearance {
         baseColor 0.3 0.7 0.5
       }
       geometry Box {
-        size 0.5 0.05 0.05
+        size 0.5 0.01 0.05
       }
     }
   ]
@@ -64,7 +64,7 @@ Solid {
   boundingObject USE shape_wall
 }
 Solid {
-  translation 0.28 -1.10196e-07 0.03
+  translation 0.25 -2.20392e-07 0.03
   rotation 0 0 1 1.5708
   children [
     DEF shape_wall Shape {
@@ -72,7 +72,7 @@ Solid {
         baseColor 0.3 0.7 0.5
       }
       geometry Box {
-        size 0.5 0.05 0.05
+        size 0.5 0.01 0.05
       }
     }
   ]
@@ -80,12 +80,14 @@ Solid {
   boundingObject USE shape_wall
 }
 E-puck {
-  hidden position_0_0 281.75277878686575
-  hidden position_0_1 267.43449237195097
-  hidden rotation_1 0 1 0 5.292625270963942
-  hidden rotation_2 0 1 0 3.540709470408334
-  translation -0.442606 -0.43907 -6.39506e-05
-  rotation -0.001010830221226204 -0.00587709128623637 0.999982218852054 0.182945
+  hidden position_0_0 281.2249293489119
+  hidden position_0_1 267.96233947006414
+  hidden linearVelocity_0 4.6913529636601926e-05 -1.3063491719863307e-05 -1.0768489729192274e-05
+  hidden angularVelocity_0 0.0004902223554637234 -0.0007239844197129038 1.058454515575855
+  hidden rotation_1 0 1 0 4.764775833010123
+  hidden rotation_2 0 0.9999999999999999 0 4.0685565685215055
+  translation -0.4426152076481532 -0.4390711743799214 -6.633476133862011e-05
+  rotation -0.0005370836773157826 0.0018308799360848766 0.9999981797082349 0.5553998081867518
   controller "main"
   supervisor TRUE
 }
