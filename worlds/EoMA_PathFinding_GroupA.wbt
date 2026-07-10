@@ -8,8 +8,8 @@ EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/project
 WorldInfo {
 }
 Viewpoint {
-  orientation -0.34427296820145564 0.2166341699107235 0.9135347611300029 2.098168569865084
-  position 0.5862137055861473 -1.3419214347640802 1.1784647478628303
+  orientation -0.40668165294169323 0.3191611581554079 0.8560059510806634 1.9585200855787066
+  position 0.3555337748901023 -1.3724006326699385 1.6993889278344014
 }
 TexturedBackground {
 }
@@ -20,28 +20,28 @@ RectangleArena {
   wallHeight 0.05
 }
 Solid {
-  translation 0 0 0.03
+  translation -0.05 0.06 0.03
   children [
     DEF shape_wall Shape {
       appearance PBRAppearance {
         baseColor 0.3 0.7 0.5
       }
       geometry Box {
-        size 0.5 0.01 0.05
+        size 0.4 0.125 0.05
       }
     }
   ]
   boundingObject USE shape_wall
 }
 Solid {
-  translation -0.25 0.25 0.03
+  translation -0.25 0.31 0.03
   children [
     DEF shape_wall Shape {
       appearance PBRAppearance {
         baseColor 0.3 0.7 0.5
       }
       geometry Box {
-        size 0.5 0.01 0.05
+        size 0.5 0.125 0.05
       }
     }
   ]
@@ -49,14 +49,14 @@ Solid {
   boundingObject USE shape_wall
 }
 Solid {
-  translation -0.25 -0.25 0.03
+  translation -0.25 -0.19 0.03
   children [
     DEF shape_wall Shape {
       appearance PBRAppearance {
         baseColor 0.3 0.7 0.5
       }
       geometry Box {
-        size 0.5 0.01 0.05
+        size 0.5 0.125 0.05
       }
     }
   ]
@@ -64,19 +64,67 @@ Solid {
   boundingObject USE shape_wall
 }
 Solid {
-  translation 0.25 -2.20392e-07 0.03
-  rotation 0 0 1 1.5708
+  translation 0.19 -4.40767e-07 0.03
+  rotation 0 0 -1 -1.58
   children [
     DEF shape_wall Shape {
       appearance PBRAppearance {
         baseColor 0.3 0.7 0.5
       }
       geometry Box {
-        size 0.5 0.01 0.05
+        size 0.5 0.125 0.05
       }
     }
   ]
   name "solid(3)"
+  boundingObject USE shape_wall
+}
+Solid {
+  translation 0.31 0.43 0.03
+  rotation 0 0 1 1.5708
+  children [
+    DEF shape_wall Shape {
+      appearance PBRAppearance {
+        baseColor 1 0 1
+      }
+      geometry Box {
+        size 0.09 0.09 0.05
+      }
+    }
+  ]
+  name "solid(4)"
+  boundingObject USE shape_wall
+}
+Solid {
+  translation 0.44 0.17 0.03
+  rotation 0 0 1 1.5708
+  children [
+    DEF shape_wall Shape {
+      appearance PBRAppearance {
+        baseColor 1 0 1
+      }
+      geometry Box {
+        size 0.09 0.09 0.05
+      }
+    }
+  ]
+  name "solid(6)"
+  boundingObject USE shape_wall
+}
+Solid {
+  translation -0.06 -0.32 0.03
+  rotation 0 0 1 1.5708
+  children [
+    DEF shape_wall Shape {
+      appearance PBRAppearance {
+        baseColor 1 0 1
+      }
+      geometry Box {
+        size 0.09 0.09 0.05
+      }
+    }
+  ]
+  name "solid(7)"
   boundingObject USE shape_wall
 }
 E-puck {

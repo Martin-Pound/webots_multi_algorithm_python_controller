@@ -28,13 +28,13 @@ from controller import Supervisor  # pyright: ignore[reportMissingImports]
 # Algorithm selection
 # ----------------------------------------------------
 
-ALGORITHM_NAME = "DFS"
+ALGORITHM_NAME = "wavefront"
 
 ALGORITHMS = {
     "astar": AStarAlgorithm,
     "wavefront": WavefrontAlgorithm,
-    "BFS": BreadthFirstSearchAlgorithm,
-    "DFS": DepthFirstSearchAlgorithm,
+    "bfs": BreadthFirstSearchAlgorithm,
+    "dfs": DepthFirstSearchAlgorithm,
 }
 
 
@@ -51,11 +51,12 @@ CELL_SIZE_METRES = ARENA_SIZE_METRES / GRID_ROWS
 ARENA_MIN = -ARENA_SIZE_METRES / 2.0
 ARENA_MAX = ARENA_SIZE_METRES / 2.0
 
-# This world uses x/y as the floor plane and z as height.
+# World uses x/y as the floor plane.
 DEPTH_AXIS_INDEX = 1
 DEPTH_AXIS_NAME = "y"
 
 FINISH_CELL = (0, 0)
+RETURN_CELL = (7,0)
 
 UNKNOWN = "?"
 FREE = "0"
@@ -447,12 +448,7 @@ class PathFindingRobot(Supervisor):
         return False
 
     def drive_to_cell(self, target_cell):
-        """Drive towards the exact centre of the target cell.
-
-        A small steering correction is applied while moving so that any initial
-        offset is corrected instead of being carried through the whole route.
-        Returns True when the target centre has been reached.
-        """
+        "Control method to make sure robot is aiming for centre of grid point and avoids 'object scraping'"
 
         distance = self.distance_to_cell_centre(target_cell)
 
