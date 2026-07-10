@@ -8,8 +8,8 @@ EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/project
 WorldInfo {
 }
 Viewpoint {
-  orientation -0.5035447072145252 0.4997827782985517 0.7047410179295788 1.9208499056761175
-  position 0.03403021718052484 -0.5717754105421543 1.5100400435859067
+  orientation -0.36523543258394653 0.37730415985238225 0.8510256457612224 1.6992529185865943
+  position 0.07971856951357911 -1.0603595713304956 1.0681723327997215
 }
 TexturedBackground {
 }
@@ -34,7 +34,7 @@ Solid {
   boundingObject USE shape_wall
 }
 Solid {
-  translation -0.25 0.35 0.03
+  translation -0.25 0.27 0.03
   children [
     DEF shape_wall Shape {
       appearance PBRAppearance {
@@ -64,7 +64,7 @@ Solid {
   boundingObject USE shape_wall
 }
 Solid {
-  translation 0.27 -0.02 0.03
+  translation 0.28 -0.02 0.03
   rotation 0 0 1 1.5708
   children [
     DEF shape_wall Shape {
@@ -80,12 +80,12 @@ Solid {
   boundingObject USE shape_wall
 }
 E-puck {
-  hidden position_0_0 2.9419453828730306
-  hidden position_0_1 5.191392442369765
-  hidden rotation_1 0 1 0 2.9419453828730306
-  hidden rotation_2 0 1 0 5.191392442369765
-  translation -0.427385 -0.434808 5.40232e-05
-  rotation 0.08411589247952558 -0.08473209242443357 0.9928469112334237 -0.007355307179586212
+  hidden position_0_0 135.7237811778643
+  hidden position_0_1 115.83926986355883
+  hidden rotation_1 0 -0.9999999999999999 0 2.506295580086592
+  hidden rotation_2 0 1 0 2.7419343343262694
+  translation -0.411228 -0.435538 -0.000117931
+  rotation 0.0029820806852673114 0.002155820495396829 -0.9999932297934713 -0.17334530717958607
   controller "main"
   supervisor TRUE
 }
