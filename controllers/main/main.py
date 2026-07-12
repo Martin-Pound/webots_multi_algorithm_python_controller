@@ -82,20 +82,20 @@ HEADING_SYMBOLS = {
 # Sensor and movement configuration
 # ----------------------------------------------------
 
-FRONT_SENSOR_IDS = (0, 7)
+FRONT_SENSOR_IDS = (0,7)
 
 # Tune this using the raw sensor output.
 FRONT_OBSTACLE_THRESHOLD = 150.0
 
-FORWARD_SPEED = 2.0
-TURN_SPEED = 1.5
+FORWARD_SPEED = 2.5
+TURN_SPEED = 1.8
 
 # Robot is considered aligned when its angular error is below this.
 HEADING_TOLERANCE_RADIANS = 0.10
 
 
 # Robot is considered to have reached a cell centre within this distance.
-CELL_CENTRE_TOLERANCE_METRES = 0.01
+CELL_CENTRE_TOLERANCE_METRES = 0.015
 
 # Steering correction used while driving to the exact centre of a cell.
 STEERING_GAIN = 1.5
@@ -543,11 +543,13 @@ def main():
     print(f"Algorithm: {algorithm.name}", flush=True)
 
     start_time = robot.getTime()
+    current_goal = FINISH_CELL
+    returning_to_return_cell = False
 
     path = algorithm.plan(
         grid=robot.grid,
         start=robot.grid_position,
-        finish=FINISH_CELL,
+        finish=current_goal,
     )
 
     movement_state = "TURN"
@@ -574,14 +576,14 @@ def main():
             path = algorithm.plan(
                 grid=robot.grid,
                 start=robot.grid_position,
-                finish=FINISH_CELL,
+                finish=current_goal,
             )
 
             if len(path) < 2:
                 robot.stop()
 
                 print(
-                    "No path to the finish could be found.",
+                    f"No path to {current_goal} could be found.",
                     flush=True,
                 )
 
@@ -634,7 +636,7 @@ def main():
                 path = algorithm.plan(
                     grid=robot.grid,
                     start=robot.grid_position,
-                    finish=FINISH_CELL,
+                    finish=current_goal,
                 )
 
                 target_cell = None
@@ -657,12 +659,38 @@ def main():
                     if len(path) >= 2 and path[1] == completed_cell:
                         path.pop(0)
 
-                    if completed_cell == FINISH_CELL:
+                    if completed_cell == current_goal:
                         robot.stop()
                         elapsed_time = robot.getTime() - start_time
 
+                        if not returning_to_return_cell:
+                            print(
+                                f"\nFinish reached in {elapsed_time:.2f} seconds. "
+                                f"Returning to {RETURN_CELL}.",
+                                flush=True,
+                            )
+
+                            current_goal = RETURN_CELL
+                            returning_to_return_cell = True
+                            path = algorithm.plan(
+                                grid=robot.grid,
+                                start=robot.grid_position,
+                                finish=current_goal,
+                            )
+
+                            target_cell = None
+                            target_heading = None
+                            movement_state = "TURN"
+
+                            robot.print_state(
+                                path=path,
+                                elapsed_time=elapsed_time,
+                            )
+
+                            continue
+
                         print(
-                            f"\nFinish reached in {elapsed_time:.2f} seconds.",
+                            f"\nReturn cell reached in {elapsed_time:.2f} seconds.",
                             flush=True,
                         )
 
