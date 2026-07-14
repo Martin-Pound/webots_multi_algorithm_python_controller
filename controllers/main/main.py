@@ -87,14 +87,19 @@ LEFT_SIDE_SENSOR_ID = 5
 RIGHT_SIDE_SENSOR_ID = 2
 
 # Tune this using the raw sensor output.
-FRONT_OBSTACLE_THRESHOLD = 150.0
+FRONT_OBSTACLE_THRESHOLD = 100.0
 
 # Side correction should activate only when almost touching a wall.
 SIDE_WALL_THRESHOLD = 1000.0
 SIDE_WHEEL_BOOST = 0.15
 
-FORWARD_SPEED = 2.5
+FORWARD_SPEED = 3
+MIN_FORWARD_SPEED = 0.8
 TURN_SPEED = 1.8
+
+# The e-puck TOF output is approximately millimetres.
+TOF_SLOWING_DISTANCE = 2 * CELL_SIZE_METRES * 1000.0
+TOF_CLOSE_DISTANCE = 25.0
 
 # Robot is considered aligned when its angular error is below this.
 HEADING_TOLERANCE_RADIANS = 0.10
@@ -285,6 +290,9 @@ class PathFindingRobot(Supervisor):
         self.left_side_sensor.enable(self.timestep)
         self.right_side_sensor.enable(self.timestep)
 
+        self.tof_sensor = self.getDevice("tof")
+        self.tof_sensor.enable(self.timestep)
+
         # Robot state
         self.world_position = self.robot_node.getPosition()
         self.grid_position = world_position_to_grid(
@@ -361,6 +369,26 @@ class PathFindingRobot(Supervisor):
             print("Side correction: steering left", flush=True)
 
         return left_speed, right_speed
+
+    def tof_forward_speed(self):
+        """Reduce forward speed smoothly inside two cell lengths."""
+
+        distance = self.tof_sensor.getValue()
+
+        if distance >= TOF_SLOWING_DISTANCE:
+            return FORWARD_SPEED
+
+        progress = (
+            distance - TOF_CLOSE_DISTANCE
+        ) / (
+            TOF_SLOWING_DISTANCE - TOF_CLOSE_DISTANCE
+        )
+
+        progress = clamp(progress, 0.0, 1.0)
+
+        return MIN_FORWARD_SPEED + progress * (
+            FORWARD_SPEED - MIN_FORWARD_SPEED
+        )
 
     # ------------------------------------------------
     # Mapping
@@ -494,14 +522,20 @@ class PathFindingRobot(Supervisor):
         target_angle = self.angle_to_cell_centre(target_cell)
         angle_error = normalise_angle(target_angle - self.angle)
 
-        steering_correction = clamp(
-            STEERING_GAIN * angle_error,
-            -MAX_STEERING_CORRECTION,
+        forward_speed = self.tof_forward_speed()
+        maximum_correction = min(
             MAX_STEERING_CORRECTION,
+            forward_speed * 0.5,
         )
 
-        left_speed = FORWARD_SPEED - steering_correction
-        right_speed = FORWARD_SPEED + steering_correction
+        steering_correction = clamp(
+            STEERING_GAIN * angle_error,
+            -maximum_correction,
+            maximum_correction,
+        )
+
+        left_speed = forward_speed - steering_correction
+        right_speed = forward_speed + steering_correction
 
         left_speed, right_speed = self.apply_side_wall_correction(
             left_speed,
