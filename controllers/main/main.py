@@ -4,14 +4,15 @@ main.py
 Simple Webots e-puck path-finding controller.
 
 Control sequence:
+
 1. Convert the robot's Webots position into an 8x8 grid cell.
 2. Plan a path using A* or Wavefront.
 3. Turn towards the next path cell.
 4. Drive towards the centre of that cell.
 5. If the front sensors detect an obstacle while driving forwards:
-   - stop
-   - mark the next path cell as blocked
-   - replan
+   - Stop the robot.
+   - Mark the next path cell as blocked.
+   - Replan the route.
 6. Print the map, world position, grid position and elapsed time.
 """
 
@@ -51,7 +52,7 @@ CELL_SIZE_METRES = ARENA_SIZE_METRES / GRID_ROWS
 ARENA_MIN = -ARENA_SIZE_METRES / 2.0
 ARENA_MAX = ARENA_SIZE_METRES / 2.0
 
-# World uses x/y as the floor plane.
+# The Webots world uses x/y as the floor plane.
 DEPTH_AXIS_INDEX = 1
 DEPTH_AXIS_NAME = "y"
 
@@ -86,10 +87,10 @@ FRONT_SENSOR_IDS = (0,7)
 LEFT_SIDE_SENSOR_ID = 5
 RIGHT_SIDE_SENSOR_ID = 2
 
-# Tune this using the raw sensor output.
+# Tune this threshold using the raw sensor output.
 FRONT_OBSTACLE_THRESHOLD = 100.0
 
-# Side correction should activate only when almost touching a wall.
+# Activate side correction only when the robot is almost touching a wall.
 SIDE_WALL_THRESHOLD = 1000.0
 SIDE_WHEEL_BOOST = 0.15
 
@@ -97,18 +98,18 @@ FORWARD_SPEED = 3
 MIN_FORWARD_SPEED = 0.8
 TURN_SPEED = 1.8
 
-# The e-puck TOF output is approximately millimetres.
+# The e-puck TOF output is approximately equivalent to millimetres.
 TOF_SLOWING_DISTANCE = 2 * CELL_SIZE_METRES * 1000.0
 TOF_CLOSE_DISTANCE = 25.0
 
-# Robot is considered aligned when its angular error is below this.
+# Consider the robot aligned when its angular error is below this value.
 HEADING_TOLERANCE_RADIANS = 0.10
 
 
-# Robot is considered to have reached a cell centre within this distance.
+# Consider a cell centre reached when the robot is within this distance.
 CELL_CENTRE_TOLERANCE_METRES = 0.015
 
-# Steering correction used while driving to the exact centre of a cell.
+# Correct the steering while driving towards the exact centre of a cell.
 STEERING_GAIN = 1.5
 MAX_STEERING_CORRECTION = 0.8
 
@@ -273,7 +274,7 @@ class PathFindingRobot(Supervisor):
         self.left_motor.setPosition(float("inf"))
         self.right_motor.setPosition(float("inf"))
 
-        # Front sensors
+        # Proximity and TOF sensors.
         self.front_sensors = []
 
         for sensor_id in FRONT_SENSOR_IDS:
@@ -293,7 +294,7 @@ class PathFindingRobot(Supervisor):
         self.tof_sensor = self.getDevice("tof")
         self.tof_sensor.enable(self.timestep)
 
-        # Robot state
+        # Robot state.
         self.world_position = self.robot_node.getPosition()
         self.grid_position = world_position_to_grid(
             self.world_position
@@ -305,7 +306,7 @@ class PathFindingRobot(Supervisor):
 
         self.heading = angle_to_heading(self.angle)
 
-        # Map
+        # Occupancy map.
         self.grid = create_grid()
         self.mark_current_cell_free()
         self.mark_cell(FINISH_CELL, FINISH)
@@ -511,7 +512,7 @@ class PathFindingRobot(Supervisor):
         return False
 
     def drive_to_cell(self, target_cell):
-        "Control method to make sure robot is aiming for centre of grid point and avoids 'object scraping'"
+        """Drive towards a cell centre while avoiding wall scraping."""
 
         distance = self.distance_to_cell_centre(target_cell)
 
