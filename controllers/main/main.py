@@ -83,9 +83,15 @@ HEADING_SYMBOLS = {
 # ----------------------------------------------------
 
 FRONT_SENSOR_IDS = (0,7)
+LEFT_SIDE_SENSOR_ID = 5
+RIGHT_SIDE_SENSOR_ID = 2
 
 # Tune this using the raw sensor output.
 FRONT_OBSTACLE_THRESHOLD = 150.0
+
+# Side correction should activate only when almost touching a wall.
+SIDE_WALL_THRESHOLD = 1000.0
+SIDE_WHEEL_BOOST = 0.15
 
 FORWARD_SPEED = 2.5
 TURN_SPEED = 1.8
@@ -270,6 +276,15 @@ class PathFindingRobot(Supervisor):
             sensor.enable(self.timestep)
             self.front_sensors.append(sensor)
 
+        self.left_side_sensor = self.getDevice(
+            f"ps{LEFT_SIDE_SENSOR_ID}"
+        )
+        self.right_side_sensor = self.getDevice(
+            f"ps{RIGHT_SIDE_SENSOR_ID}"
+        )
+        self.left_side_sensor.enable(self.timestep)
+        self.right_side_sensor.enable(self.timestep)
+
         # Robot state
         self.world_position = self.robot_node.getPosition()
         self.grid_position = world_position_to_grid(
@@ -326,6 +341,26 @@ class PathFindingRobot(Supervisor):
         values = self.read_front_sensors()
 
         return max(values) > FRONT_OBSTACLE_THRESHOLD
+
+    def apply_side_wall_correction(self, left_speed, right_speed):
+        """Apply a very small correction when almost touching a side wall."""
+
+        left_close = (
+            self.left_side_sensor.getValue() > SIDE_WALL_THRESHOLD
+        )
+        right_close = (
+            self.right_side_sensor.getValue() > SIDE_WALL_THRESHOLD
+        )
+
+        if left_close:
+            left_speed += SIDE_WHEEL_BOOST
+            print("Side correction: steering right", flush=True)
+
+        if right_close:
+            right_speed += SIDE_WHEEL_BOOST
+            print("Side correction: steering left", flush=True)
+
+        return left_speed, right_speed
 
     # ------------------------------------------------
     # Mapping
@@ -467,6 +502,11 @@ class PathFindingRobot(Supervisor):
 
         left_speed = FORWARD_SPEED - steering_correction
         right_speed = FORWARD_SPEED + steering_correction
+
+        left_speed, right_speed = self.apply_side_wall_correction(
+            left_speed,
+            right_speed,
+        )
 
         self.set_wheel_speeds(left_speed, right_speed)
 
