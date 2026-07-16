@@ -6,7 +6,7 @@ Simple Webots e-puck path-finding controller.
 Control sequence:
 
 1. Convert the robot's Webots position into an 8x8 grid cell.
-2. Plan a path using A* or Wavefront.
+2. Plan a path using A*, Wavefront, BFS or DFS.
 3. Turn towards the next path cell.
 4. Drive towards the centre of that cell.
 5. If the front sensors detect an obstacle while driving forwards:
