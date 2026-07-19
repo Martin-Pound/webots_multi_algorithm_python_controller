@@ -437,7 +437,15 @@ def main():
                 movement_state = "DRIVE"
 
         elif movement_state == "DRIVE":
-            if robot.drive_to_cell(target_cell):
+            walls, latest_values = robot.read_walls()
+
+            if walls["front"]:
+                robot.stop()
+                movement_state = "DECIDE"
+                target_heading = None
+                target_cell = None
+
+            elif robot.drive_to_cell(target_cell):
                 robot.update_pose()
                 robot.mark_current_cell_travelled()
 
