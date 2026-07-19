@@ -400,11 +400,14 @@ class WallFollowingRobot(Supervisor):
 # ----------------------------------------------------
 
 def main():
+    global FOLLOW_SIDE
     if FOLLOW_SIDE not in ("RIGHT", "LEFT"):
         raise ValueError('FOLLOW_SIDE must be either "RIGHT" or "LEFT".')
 
     robot = WallFollowingRobot()
     start_time = robot.getTime()
+    start_cell = robot.grid_position
+    returning_to_start = False
     movement_state = "DECIDE"
     target_heading = None
     target_cell = None
@@ -449,11 +452,41 @@ def main():
                 robot.update_pose()
                 robot.mark_current_cell_travelled()
 
-                if robot.grid_position == FINISH_CELL:
+                if (
+                    robot.grid_position == FINISH_CELL
+                    and not returning_to_start
+                ):
                     robot.stop()
                     elapsed_time = robot.getTime() - start_time
                     print(
-                        f"\nFinish reached in {elapsed_time:.2f} seconds.",
+                        f"\nFinish reached in {elapsed_time:.2f} seconds. "
+                        f"Returning to {start_cell}.",
+                        flush=True,
+                    )
+                    robot.print_state(
+                        "RETURNING",
+                        None,
+                        elapsed_time,
+                        latest_values,
+                    )
+
+                    returning_to_start = True
+                    
+                    FOLLOW_SIDE = "LEFT"
+                    movement_state = "DECIDE"
+                    target_heading = None
+                    target_cell = None
+                    continue
+
+                if (
+                    robot.grid_position == start_cell
+                    and returning_to_start
+                ):
+                    robot.stop()
+                    elapsed_time = robot.getTime() - start_time
+                    print(
+                        f"\nStart cell {start_cell} reached in "
+                        f"{elapsed_time:.2f} seconds.",
                         flush=True,
                     )
                     robot.print_state(
